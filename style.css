@@ -45,8 +45,8 @@ body {
 .chip .tick { color: #2ee6c8; font-weight: 900; }
 .chip.door-open { border-color: #2ee6c8; color: #2ee6c8; }
 
-.pp-mode-art { aspect-ratio: 480 / 150; max-height: 126px; }
-#btn-continue { margin-top: 8px; }
+.pp-mode-art { aspect-ratio: 480 / 150; max-height: 84px; }
+#btn-continue, #btn-endless { margin-top: 8px; }
 
 #stage {
   position: relative;
@@ -110,8 +110,16 @@ body.touch #touch { display: flex; }
 @media (max-height: 700px) {
   .pp-start-lead { display: none; }
 }
-@media (max-height: 460px) {
+@media (max-height: 820px) {
+  .pp-start-inner { gap: 12px; }
+  .pp-mode-art { max-height: 60px; }
+}
+@media (max-height: 640px) {
   .pp-mode-text { display: none; }
+}
+@media (max-height: 460px) {
+  .pp-start-inner { gap: 8px; }
+  .pp-mode { padding: 10px 12px; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #banner { transition: none; }

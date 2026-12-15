@@ -135,6 +135,90 @@
     ] }
   ];
 
+
+  /* ---------- endless rainbow: generated meadows, same safe geometry ---------- */
+  var RAINBOW = ['red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet'];
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function endlessDef(n, seed) {
+    var rng = mulberry32((seed ^ Math.imul(n, 2654435761)) >>> 0);
+    var ri = function (a, b) { return a + Math.floor(rng() * (b - a + 1)); };
+    var k = Math.min(7, 1 + Math.ceil(n / 2));           // 2 colours, +1 every 2 meadows, 7 from meadow 11
+    var diff = Math.min(1, (n - 1) / 14);                // wider gaps as meadows go by
+    var rows = [];
+    for (var y = 0; y < 14; y++) rows.push([]);
+    function set(x, yy, ch) { while (rows[yy].length <= x) rows[yy].push('.'); rows[yy][x] = ch; }
+    function ground(x0, x1) { for (var x = x0; x <= x1; x++) { set(x, 12, '#'); set(x, 13, '#'); } }
+    function perch(x, yy) { set(x, yy, '='); set(x + 1, yy, '='); set(x + 2, yy, '='); }
+    function spikes(x0, x1, yy) { for (var x = x0; x <= x1; x++) set(x, yy, '^'); }
+    var x = 0, i, g, land, far;
+    // spawn + red crystal
+    ground(0, 11); set(2, 11, 'S'); perch(5, 9); set(6, 8, 'R'); x = 12;
+    // red bridge over a spike pit
+    g = ri(3, 3 + Math.round(3 * diff));
+    for (i = 0; i < g; i++) set(x + i, 11, 'r');
+    spikes(x, x + g - 1, 13);
+    ground(x + g, x + g + 5); set(x + g + 2, 11, 'C'); x = x + g + 6;
+    // orange moving platforms over a longer pit
+    ground(x, x + 5); perch(x + 1, 9); set(x + 2, 8, 'O'); x += 6;
+    var np = ri(2, 2 + Math.round(2 * diff));
+    for (i = 0; i < np; i++) set(x + 2 + i * 4, i % 2 ? 8 : 9, 'o');
+    spikes(x, x + 4 * np + 1, 13);
+    land = x + 4 * np + 2;
+    perch(land, 10); ground(land, land + 7); set(land + 4, 11, 'C'); x = land + 8;
+    if (k === 2) { ground(x, x + 5); set(x + 3, 11, 'D'); x += 7; }
+    if (k >= 3) {  // yellow blinking floor over spikes
+      ground(x, x + 7); perch(x + 1, 9); set(x + 2, 8, 'Y');
+      var yw = ri(3, 3 + Math.round(2 * diff));
+      for (i = 0; i < yw; i++) { set(x + 5 + i, 10, 'y'); set(x + 5 + i, 11, '^'); }
+      ground(x + 5, x + 5 + yw + 5); set(x + 6 + yw, 11, 'C'); x = x + 5 + yw + 6;
+      if (k === 3) { ground(x, x + 5); set(x + 3, 11, 'D'); x += 7; }
+    }
+    if (k >= 4) {  // green bounce pad (blue perch above it when blue follows)
+      ground(x, x + 9); perch(x + 1, 8); set(x + 2, 7, 'G');
+      set(x + 6, 11, 'g'); set(x + 8, 11, 'C');
+      if (k === 4) {
+        for (i = 0; i < 6; i++) set(x + 4 + i, 4, '=');
+        set(x + 7, 3, 'D'); x += 11;
+      } else {
+        for (i = 0; i < 5; i++) set(x + 4 + i, 4, '=');
+        set(x + 6, 3, 'B'); x += 10;
+        // blue portals across a pit too wide to jump
+        ground(x, x + 5); set(x + 2, 11, '1');
+        spikes(x + 6, x + 15, 13);
+        far = x + 16; ground(far, far + 7); set(far + 1, 11, '2'); set(far + 3, 11, 'C');
+        if (k === 5) { set(far + 5, 11, 'D'); x = far + 8; } else x = far + 8;
+      }
+    }
+    if (k >= 6) {  // indigo crumbling bridge
+      ground(x, x + 4); perch(x + 1, 9); set(x + 2, 8, 'I');
+      var iw = ri(5, 5 + Math.round(3 * diff));
+      for (i = 0; i < iw; i++) set(x + 5 + i, 10, 'i');
+      spikes(x + 5, x + 4 + iw, 13);
+      far = x + 5 + iw; ground(far, far + 10);
+      if (k === 6) {
+        for (i = 0; i < 4; i++) set(far + 2 + i, 7, '=');
+        set(far + 4, 6, 'D'); x = far + 11;
+      } else {  // violet crystal on a perch, door on the ground below
+        for (i = 0; i < 5; i++) set(far + 1 + i, 7, '=');
+        set(far + 3, 6, 'V'); set(far + 7, 11, 'D'); x = far + 11;
+      }
+    }
+    var W = x;
+    var map = rows.map(function (r) {
+      while (r.length < W) r.push('.');
+      return r.slice(0, W).join('');
+    });
+    return { name: 'Endless Meadow ' + n, order: RAINBOW.slice(0, k), map: map,
+             endless: n, countdownBonus: -Math.min(5, Math.max(0, Math.floor((n - 11) / 2))) };
+  }
+
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('game'), ctx = canvas.getContext('2d');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -180,8 +264,8 @@
   };
 
   /* ---------- level setup ---------- */
-  function parseLevel(idx) {
-    var def = LEVELS[idx], map = def.map, H = map.length, W = map[0].length;
+  function parseLevel(idx, defOverride) {
+    var def = defOverride || LEVELS[idx], map = def.map, H = map.length, W = map[0].length;
     var L = {
       idx: idx, def: def, map: map, W: W, H: H,
       crystals: [], active: {}, next: 0, checkpoints: [], pads: [], portals: [],
@@ -234,16 +318,32 @@
 
   /* ---------- run / screens ---------- */
   function startRun(fromLevel) {
-    run = { mode: mode, level: fromLevel, score: 0, deaths: 0, time: 0 };
+    run = { mode: mode, level: fromLevel, score: 0, deaths: 0, time: 0, endless: false, meadow: 0, seed: 0 };
     loadLevel(fromLevel);
     show('play');
     banner('Level ' + (fromLevel + 1) + ' · ' + lv.def.name);
     announce('Level ' + (fromLevel + 1) + ', ' + lv.def.name + '. Collect the ' +
       COLORS[lv.def.order[0]].name + ' crystal first.');
   }
+  function startEndless(seed) {
+    run = { mode: mode, level: 0, score: 0, deaths: 0, time: 0, endless: true,
+            meadow: 1, seed: seed || Math.floor(Math.random() * 1e9) };
+    loadEndless(1);
+    show('play');
+    banner('Endless rainbow ∞ · Meadow 1');
+    announce('Endless rainbow, meadow 1. Collect the ' +
+      COLORS[lv.def.order[0]].name + ' crystal first. Meadows never end: ' +
+      'more colours and wider gaps as you go.');
+  }
   function loadLevel(idx) {
     run.level = idx;
     lv = parseLevel(idx);
+    particles = []; lastTickSec = -1;
+    updateHud(); buildChips();
+  }
+  function loadEndless(n) {
+    run.meadow = n;
+    lv = parseLevel(0, endlessDef(n, run.seed));
     particles = []; lastTickSec = -1;
     updateHud(); buildChips();
   }
@@ -265,11 +365,17 @@
       cont.textContent = 'Continue at level ' + unlocked + ' · ' + LEVELS[unlocked - 1].name;
     } else cont.classList.add('hidden');
     var best = bestFor(mode), rec = $('record');
-    rec.textContent = best
+    var eb = bestEndless();
+    rec.textContent = (best
       ? 'Best ' + MODES[mode].label + ' run: ' + best.score + ' points · ' + fmtTime(best.time) + ' · ' + best.deaths + ' deaths'
-      : 'No completed ' + MODES[mode].label + ' run yet — the rainbow is waiting.';
+      : 'No completed ' + MODES[mode].label + ' run yet — the rainbow is waiting.') +
+      (eb ? ' · Endless best: ' + eb.score + ' points, ' + eb.meadows + (eb.meadows === 1 ? ' meadow' : ' meadows') : '');
+    $('btn-endless').textContent = 'Endless rainbow ∞' + (eb ? ' · best ' + eb.score : '');
     $('btn-sound').setAttribute('aria-pressed', soundOn ? 'true' : 'false');
     $('btn-sound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off');
+  }
+  function bestEndless() {
+    try { var b = JSON.parse(store('endlessBest') || 'null'); return b && b.score ? b : null; } catch (e) { return null; }
   }
   function bestFor(m) {
     try { var b = JSON.parse(store('best-' + m) || 'null'); return b && b.score ? b : null; } catch (e) { return null; }
@@ -289,7 +395,7 @@
   }
   function updateHud() {
     if (!run || !lv) return;
-    $('stat-level').textContent = (run.level + 1) + ' · ' + lv.def.name;
+    $('stat-level').textContent = run.endless ? '∞ Meadow ' + run.meadow : (run.level + 1) + ' · ' + lv.def.name;
     $('stat-score').textContent = run.score;
     $('stat-time').textContent = fmtTime(run.time);
     $('stat-deaths').textContent = run.deaths;
@@ -354,7 +460,7 @@
     burst(c.x + T / 2, c.y + T / 2, col.hex, 26);
     sfx.crystal(col.note);
     if (c.color === 'violet') {
-      lv.countdown = MODES[run.mode].countdown; lastTickSec = -1;
+      lv.countdown = Math.max(6, MODES[run.mode].countdown + (lv.def.countdownBonus || 0)); lastTickSec = -1;
       banner('✦ Violet! ' + lv.countdown + ' seconds — dash for the door!');
       announce('Violet crystal collected. ' + lv.countdown + ' seconds to reach the door.');
     } else {
@@ -371,6 +477,22 @@
     bonus = Math.round(bonus * MODES[run.mode].mult);
     run.score += bonus;
     lv.countdown = null;
+    if (run.endless) {
+      sfx.clear();
+      var prevE = bestEndless();
+      var isBestE = !prevE || run.score > prevE.score;
+      if (isBestE) store('endlessBest', JSON.stringify({ score: run.score, meadows: run.meadow }));
+      var doneMeadow = run.meadow;
+      panel('Endless ∞ · Meadow ' + doneMeadow + ' clear · +' + bonus, lv.def.name + ' glows again!',
+        'Score <strong>' + run.score + '</strong> · time ' + fmtTime(run.time) + ' · deaths ' + run.deaths +
+        '.<br>Meadow <strong>' + (doneMeadow + 1) + '</strong> is already growing' +
+        (doneMeadow < 11 && doneMeadow % 2 === 0 ? ' — with a new colour!' : '.') +
+        (isBestE ? '<br>That is a new endless best!' : '<br>Endless best: ' + prevE.score + ' points.'),
+        'Next meadow ▸', function () { loadEndless(doneMeadow + 1); show('play');
+          banner('Endless rainbow ∞ · Meadow ' + run.meadow); });
+      announce('Meadow ' + doneMeadow + ' clear. Bonus ' + bonus + ' points.');
+      return;
+    }
     unlocked = Math.max(unlocked, Math.min(LEVELS.length, run.level + 2));
     store('unlocked', String(unlocked));
     updateHud();
@@ -893,7 +1015,7 @@
     }
     else if (k === 'm' || k === 'M') toggleSound();
     else if ((k === 'r' || k === 'R') && screen === 'play') {
-      run.deaths++; loadLevel(run.level); banner('Level restarted.');
+      run.deaths++; if (run.endless) loadEndless(run.meadow); else loadLevel(run.level); banner(run.endless ? 'Meadow restarted.' : 'Level restarted.');
     }
     else if (k === 'Enter' && screen === 'start') startRun(0);
   });
@@ -929,12 +1051,20 @@
   });
   $('btn-play').addEventListener('click', function () { startRun(0); });
   $('btn-continue').addEventListener('click', function () { startRun(unlocked - 1); });
+  $('btn-endless').addEventListener('click', function () { startEndless(); });
   $('ov-primary').addEventListener('click', function () { if (panelAction) panelAction(); });
   $('ov-secondary').addEventListener('click', function () { show('start'); });
 
   /* ---------- test / screenshot hooks ---------- */
   function arrange(scene) {
-    if (scene === 'portal') {
+    if (scene === 'endless') {
+      startEndless(7);
+      lv.def.order.forEach(function (c, i) {
+        lv.active[c] = true; lv.crystals[i].taken = true;
+      });
+      lv.next = lv.def.order.length;
+      lv.player.x = lv.door.x + 6; lv.player.y = lv.door.y + 4; lv.player.face = 1;
+    } else if (scene === 'portal') {
       startRun(4);
       lv.def.order.forEach(function (c, i) {
         lv.active[c] = true; lv.crystals[i].taken = true;
@@ -964,6 +1094,8 @@
   window.Huecorn = {
     arrange: arrange,
     levels: LEVELS,
+    startEndless: startEndless,
+    endlessLevel: function (n, seed) { return endlessDef(n, seed || 7); },
     state: function () {
       return {
         screen: screen, mode: run ? run.mode : mode,
@@ -973,7 +1105,8 @@
         countdown: lv ? lv.countdown : null,
         player: lv ? { x: lv.player.x, y: lv.player.y, vx: lv.player.vx, vy: lv.player.vy,
                        grounded: lv.player.grounded, jumps: lv.player.jumps } : null,
-        unlocked: unlocked
+        unlocked: unlocked, endless: !!(run && run.endless),
+        meadow: run ? run.meadow : 0, endlessBest: bestEndless()
       };
     }
   };

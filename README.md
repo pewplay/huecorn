@@ -2,11 +2,11 @@
 
 ▶ **[Play Huecorn on PewPlay](https://www.pewplay.com/huecorn/)** — free, in your browser, no download.
 
-Guide a unicorn through seven grey meadows, collecting rainbow crystals in order to wake each colour's blocks and gadgets, in this free platformer for your browser.
+Guide a unicorn through seven meadows or endless generated ones, collecting rainbow crystals in order to wake each colour. Free platformer in your browser.
 
 ## How to play
 
-Collect the crystals in the order shown at the top of the screen; each one activates its colour's blocks or gadgets. Once every colour of the level is restored, the door opens and you can walk through it. Touching spikes or falling sends you back to the last lit lantern, and after the violet crystal you must reach the door before the countdown ends.
+Collect the crystals in the order shown at the top of the screen; each one activates its colour's blocks or gadgets. Once every colour of the level is restored, the door opens and you can walk through it. Touching spikes or falling sends you back to the last lit lantern, and after the violet crystal you must reach the door before the countdown ends. In the Endless rainbow each generated meadow leads to the next, harder one, and your score and meadow count chase the endless best.
 
 | Input | Action |
 |---|---|
