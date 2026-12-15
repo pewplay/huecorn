@@ -1,2 +1,27 @@
-# huecorn
-Guide a unicorn through seven rainbow platforming levels, collecting colour crystals that reshape the world. Free to play in your browser.
+# Huecorn
+
+▶ **[Play Huecorn on PewPlay](https://www.pewplay.com/huecorn/)** — free, in your browser, no download.
+
+Guide a unicorn through seven grey meadows, collecting rainbow crystals in order to wake each colour's blocks and gadgets, in this free platformer for your browser.
+
+## How to play
+
+Collect the crystals in the order shown at the top of the screen; each one activates its colour's blocks or gadgets. Once every colour of the level is restored, the door opens and you can walk through it. Touching spikes or falling sends you back to the last lit lantern, and after the violet crystal you must reach the door before the countdown ends.
+
+| Input | Action |
+|---|---|
+| Arrow keys / A, D | Run left and right |
+| Space / W / Up arrow | Jump, double jump and wall jump |
+| R | Restart the level |
+| Esc or P | Pause and resume |
+| M | Mute or unmute sound |
+| On-screen buttons | Run with the arrows, jump with JUMP on touch screens |
+
+## Run it locally
+
+No build step: open `index.html` in a browser, or serve the folder with any static server.
+
+## License
+
+Made by [PewPlay](https://www.pewplay.com). Code under [MIT](LICENSE), artwork, sounds and texts under [CC BY 4.0](LICENSE-ASSETS).
+You can reuse it, also commercially, as long as you credit PewPlay: see [CREDITS.md](CREDITS.md).
