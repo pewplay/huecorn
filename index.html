@@ -1,42 +1,94 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
   <title>Huecorn</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="title-screen">
-  <div id="stage">
-    <canvas id="c" aria-label="Huecorn game"></canvas>
-  </div>
-  <button id="mute" type="button" aria-label="Mute sound" title="Mute (M)">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path class="speaker" d="M4 9h4l5-4v14l-5-4H4z"/>
-      <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>
-      <path class="cross" d="M16 9l6 6M22 9l-6 6"/>
-    </svg>
-  </button>
-  <div id="touch-controls" aria-hidden="true">
-    <div id="dpad">
-      <div class="pad-button" data-dir="-1"><svg viewBox="0 0 24 24"><path d="M15 5L7 12l8 7z"/></svg></div>
-      <div class="pad-button" data-dir="1"><svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7z"/></svg></div>
-    </div>
-    <div id="jump" class="pad-button">JUMP</div>
-  </div>
+<body>
+  <main id="app">
+    <section id="play" class="hidden" aria-label="Huecorn play area">
+      <header id="head">
+        <div class="stat"><span class="stat-label">Level</span><span id="stat-level" class="stat-value">1 · Red Meadow</span></div>
+        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Time</span><span id="stat-time" class="stat-value">0:00</span></div>
+        <div class="stat"><span class="stat-label">Deaths</span><span id="stat-deaths" class="stat-value">0</span></div>
+        <div class="topbar">
+          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+          </button>
+          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="crystals" role="list" aria-label="Crystals to collect, in order"></div>
 
-  <!-- Load order matters: each file defines globals used by the next. -->
-  <script src="js/keys.js"></script>
-  <script src="js/utility.js"></script>
-  <script src="js/tile.js"></script>
-  <script src="js/song.js"></script>
-  <script src="js/sound.js"></script>
-  <script src="js/level.js"></script>
-  <script src="js/entity.js"></script>
-  <script src="js/particles.js"></script>
-  <script src="js/hero.js"></script>
-  <script src="js/camera.js"></script>
-  <script src="js/game.js"></script>
-  <script>startGame();</script>
+      <div id="stage">
+        <canvas id="game" width="960" height="540" role="img"
+          aria-label="A unicorn platforming through a grey meadow. Collect each colour crystal in order to wake its blocks and gadgets, then reach the door."></canvas>
+        <div id="banner" aria-hidden="true"></div>
+        <div id="countdown" class="hidden" aria-hidden="true"></div>
+        <div id="touch" aria-hidden="true">
+          <div class="touch-left">
+            <button id="t-left" class="tbtn" type="button" tabindex="-1" aria-label="Run left">◀</button>
+            <button id="t-right" class="tbtn" type="button" tabindex="-1" aria-label="Run right">▶</button>
+          </div>
+          <button id="t-jump" class="tbtn jump" type="button" tabindex="-1" aria-label="Jump">JUMP</button>
+        </div>
+      </div>
+
+      <p id="hint">Run with <strong>◀ ▶</strong> or <strong>A/D</strong>, jump with <strong>Space</strong> (again in mid-air for a double jump, off walls to climb). Collect the crystals <strong>in the order shown</strong>: each one wakes its colour — red ▲ blocks turn solid, orange ◆ platforms move, yellow ★ floors blink, green ● pads bounce, blue ■ portals link, indigo ☾ blocks crumble. Every colour also has its own symbol, so colour is never the only clue. <strong>R</strong> restart level, <strong>Esc</strong> pause, <strong>M</strong> sound.</p>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </section>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#141a3d"/><path d="M8 40 A20 20 0 0 1 44 40" fill="none" stroke="#ff6b5e" stroke-width="4"/><path d="M13 40 A15 15 0 0 1 39 40" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M18 40 A10 10 0 0 1 34 40" fill="none" stroke="#2ee6c8" stroke-width="4"/><path d="M26 12 L29 22 L23 22 Z" fill="#f2f2f7"/><circle cx="26" cy="27" r="6" fill="#f2f2f7"/><circle cx="28" cy="26" r="1.4" fill="#141a3d"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Huecorn</h1>
+            <p class="pp-start-lead">The meadows have gone grey. Gallop through seven levels — or the endless rainbow of generated meadows — gather each crystal in order, and wake the blocks, platforms, pads and portals of its colour.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 480 150" aria-hidden="true"><rect width="480" height="150" fill="#141a3d"/><path d="M40 128 A150 150 0 0 1 340 128" fill="none" stroke="#ff6b5e" stroke-width="13"/><path d="M62 128 A128 128 0 0 1 318 128" fill="none" stroke="#ff9f43" stroke-width="13"/><path d="M84 128 A106 106 0 0 1 296 128" fill="none" stroke="#ffd166" stroke-width="13"/><path d="M106 128 A84 84 0 0 1 274 128" fill="none" stroke="#3ddc84" stroke-width="13"/><path d="M128 128 A62 62 0 0 1 252 128" fill="none" stroke="#4da3ff" stroke-width="13"/><path d="M150 128 A40 40 0 0 1 230 128" fill="none" stroke="#b388ff" stroke-width="13"/><rect x="0" y="128" width="480" height="22" fill="#232a52"/><g><ellipse cx="372" cy="104" rx="34" ry="19" fill="#f2f2f7"/><circle cx="402" cy="88" r="14" fill="#f2f2f7"/><path d="M406 62 L412 80 L398 80 Z" fill="#ffd166"/><path d="M392 76 q-14 4 -12 22 q10 -8 20 -6 Z" fill="#ff6b9d"/><rect x="350" y="116" width="8" height="16" rx="3" fill="#f2f2f7"/><rect x="386" y="116" width="8" height="16" rx="3" fill="#f2f2f7"/><path d="M340 96 q-16 8 -12 26 q12 -10 20 -8 Z" fill="#4da3ff"/><circle cx="406" cy="86" r="2.4" fill="#141a3d"/></g></svg>
+            <h2 class="pp-mode-title">Bring back the rainbow</h2>
+            <p class="pp-mode-text">Double jump, wall jump and ride your momentum through bounce pads and portals. The last, violet crystal is unstable: grab it and dash for the door before the countdown ends. <strong>Gentle</strong>: longer countdown, forgiving jumps. <strong>Classic</strong>: the standard gallop. <strong>Swift ×1.5</strong>: shorter countdown, 1.5× points. <strong>Endless rainbow ∞</strong>: generated meadows that never end, more colours and wider gaps as you go, with its own best score.</p>
+            <div class="pp-seg" role="group" aria-label="Mode">
+              <button type="button" data-mode="gentle">Gentle</button>
+              <button type="button" data-mode="classic">Classic</button>
+              <button type="button" data-mode="swift">Swift ×1.5</button>
+            </div>
+            <button id="btn-play" class="pp-btn primary" type="button">Gallop into level 1!</button>
+            <button id="btn-continue" class="pp-btn hidden" type="button">Continue</button>
+            <button id="btn-endless" class="pp-btn" type="button">Endless rainbow ∞</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#141a3d"/><path d="M8 40 A20 20 0 0 1 44 40" fill="none" stroke="#ff6b5e" stroke-width="4"/><path d="M13 40 A15 15 0 0 1 39 40" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M18 40 A10 10 0 0 1 34 40" fill="none" stroke="#2ee6c8" stroke-width="4"/><path d="M26 12 L29 22 L23 22 Z" fill="#f2f2f7"/><circle cx="26" cy="27" r="6" fill="#f2f2f7"/><circle cx="28" cy="26" r="1.4" fill="#141a3d"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Huecorn</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Play again</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="game.js"></script>
 </body>
 </html>
