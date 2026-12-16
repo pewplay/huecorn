@@ -13,9 +13,10 @@ Collect the crystals in the order shown at the top of the screen; each one activ
 | Arrow keys / A, D | Run left and right |
 | Space / W / Up arrow | Jump, double jump and wall jump |
 | R | Restart the level |
-| Esc or P | Pause and resume |
+| Esc or P | Pause and resume (Esc exits fullscreen first) |
+| Red button, top-right | Fullscreen |
 | M | Mute or unmute sound |
-| On-screen buttons | Run with the arrows, jump with JUMP on touch screens |
+| On-screen buttons | Faint arrows run, JUMP jumps (touch screens only; hold JUMP, tap again in mid-air to double jump) |
 
 ## Run it locally
 
