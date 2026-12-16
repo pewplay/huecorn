@@ -1,6 +1,9 @@
 /* Huecorn — an original PewPlay platformer. Guide a unicorn through seven
  * grey meadows, collecting rainbow crystals in order; each crystal wakes
  * the blocks and gadgets of its colour. All code, art and sound from code.
+ * Zero-bar HUD: mode/level top-left, big scoreboard top-centre with the
+ * crystal order as square tiles under it, red fullscreen + pause/sound
+ * top-right (also in the menu), faint touch arrows + JUMP on touch only.
  * Copyright (c) 2026 PewPlay · MIT License (see LICENSE) */
 (function () {
   'use strict';
@@ -395,7 +398,11 @@
   }
   function updateHud() {
     if (!run || !lv) return;
+    $('hud-mode-name').textContent = run.endless ? 'Endless rainbow ∞' : MODES[run.mode].label;
     $('stat-level').textContent = run.endless ? '∞ Meadow ' + run.meadow : (run.level + 1) + ' · ' + lv.def.name;
+    $('sb-next').textContent = lv.next < lv.def.order.length
+      ? 'Next: ' + COLORS[lv.def.order[lv.next]].sym + ' ' + COLORS[lv.def.order[lv.next]].name
+      : 'Door open!';
     $('stat-score').textContent = run.score;
     $('stat-time').textContent = fmtTime(run.time);
     $('stat-deaths').textContent = run.deaths;
@@ -421,7 +428,7 @@
     var open = lv.next >= lv.def.order.length;
     door.className = 'chip' + (open ? ' door-open done' : '');
     door.setAttribute('role', 'listitem');
-    door.textContent = open ? '🚪 Door open!' : '🚪 Door';
+    door.textContent = open ? '▸ Door open!' : '▸ Door';
     box.appendChild(door);
   }
 
@@ -740,7 +747,7 @@
     var light = theme() === 'light';
     var sky = ctx.createLinearGradient(0, 0, 0, VIEW_H);
     if (light) { sky.addColorStop(0, '#a8dcf2'); sky.addColorStop(0.7, '#dff3e4'); sky.addColorStop(1, '#f2ecd8'); }
-    else { sky.addColorStop(0, '#141a3d'); sky.addColorStop(0.7, '#1c2150'); sky.addColorStop(1, '#2a2350'); }
+    else { sky.addColorStop(0, '#46508a'); sky.addColorStop(0.55, '#7a6396'); sky.addColorStop(1, '#c98a9a'); }
     ctx.fillStyle = sky; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     if (!lv) return;
     var camX = lv.camX, camY = 16, t = lv.time;
@@ -768,7 +775,7 @@
     });
     ctx.globalAlpha = 1;
     // rolling hills
-    ctx.fillStyle = light ? 'rgba(120,190,140,.5)' : 'rgba(35,45,95,.85)';
+    ctx.fillStyle = light ? 'rgba(120,190,140,.5)' : 'rgba(74,84,128,.85)';
     ctx.beginPath(); ctx.moveTo(0, VIEW_H);
     for (var hx = 0; hx <= VIEW_W; hx += 32)
       ctx.lineTo(hx, 452 + Math.sin((hx + camX * 0.35) * 0.008) * 34);
@@ -781,7 +788,7 @@
       var ch = lv.map[ty][tx], px = tx * T, py = ty * T;
       if (ch === '#' || ch === '=') {
         var top = tileAt(tx, ty - 1) !== '#' && tileAt(tx, ty - 1) !== '=';
-        ctx.fillStyle = light ? '#8a93a8' : '#3a4066';
+        ctx.fillStyle = light ? '#9aa3b8' : '#5a6288';
         rr(px + 1, py + 1, T - 2, T - 2, 6); ctx.fill();
         if (top) { ctx.fillStyle = woken.length ? '#3ddc84' : (light ? '#a9b4a4' : '#565e86');
           rr(px + 1, py + 1, T - 2, 11, 5); ctx.fill(); }
@@ -1009,6 +1016,7 @@
       if (!e.repeat) pressJump();
       keys.jump = true;
     }
+    else if (k === 'Escape' && fsElement()) { /* Esc exits fullscreen, no pause */ }
     else if (k === 'Escape' || k === 'p' || k === 'P') {
       if (screen === 'play') pauseGame();
       else if (screen === 'pause') show('play');
@@ -1045,6 +1053,28 @@
   $('btn-sound').addEventListener('click', toggleSound);
   $('btn-pause').addEventListener('click', function () {
     if (screen === 'play') pauseGame(); else if (screen === 'pause') show('play');
+  });
+  /* fullscreen: red button in-game and in the menu; hidden on iPhone
+     Safari (no element fullscreen) and if a request is refused. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    try {
+      var el = document.documentElement, pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
   });
   document.querySelectorAll('.pp-seg [data-mode]').forEach(function (b) {
     b.addEventListener('click', function () { mode = b.dataset.mode; store('mode', mode); refreshStart(); });
