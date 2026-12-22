@@ -35,9 +35,18 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Guide a unicorn through seven meadows or endless generated ones, collecting rainbow crystals in order to wake each colour. Free platformer in your browser.",
+  "seoTitle": "Huecorn: Free Unicorn Platformer Game Online",
+  "description": "Huecorn is a free browser platformer: guide a unicorn through seven meadows or endless ones, collecting crystals in order to bring back colour.",
   "draft": false,
   "faq": [
+    {
+      "question": "How do you play Huecorn?",
+      "answer": "Run and jump through each meadow, collect its crystals in the listed order and use the colours they wake to reach the door. Lanterns save your place after a fall."
+    },
+    {
+      "question": "What do the coloured blocks do in Huecorn?",
+      "answer": "Red blocks turn solid, orange platforms move, yellow floors blink, green pads launch you, blue portals fling you across the map and indigo blocks crumble underfoot."
+    },
     {
       "answer": "Yes, Huecorn is completely free and runs in your browser with no download or sign-up.",
       "question": "Is Huecorn free to play?"
@@ -55,7 +64,7 @@
       "question": "I am colorblind. Can I still play?"
     }
   ],
-  "howToPlay": "Collect the crystals in the order shown in the tiles under the scoreboard; each one activates its colour's blocks or gadgets. Once every colour of the level is restored, the door opens and you can walk through it. Touching spikes or falling sends you back to the last lit lantern, and after the violet crystal you must reach the door before the countdown ends. In the Endless rainbow each generated meadow leads to the next, harder one, and your score and meadow count chase the endless best.",
+  "howToPlay": "Huecorn is a platformer where you restore colour to a grey world by collecting rainbow crystals. Run with the arrow keys or A and D, and jump with Space, W or Up. You can double jump and kick off walls. Gather crystals in the order shown; each one activates its colour's blocks or gadgets. Lantern checkpoints mark your progress.\n\nOnce all the level's colours are restored, the door opens. Spikes or falls send you back to the last lit lantern. After taking the unstable violet crystal, reach the door before the countdown ends. The campaign has seven meadows, while the Endless rainbow generates harder ones with a separate best score. Choose Gentle, Classic or Swift, and try to improve your time and death count.",
   "orientation": "any",
   "playMode": "SinglePlayer",
   "screenshots": [
